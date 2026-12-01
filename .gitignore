@@ -1,0 +1,15 @@
+# Ignore SSL Certificates
+*.pem
+*.key
+
+# Ignore Node dependencies
+node_modules/
+package-lock.json
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Local test relay credentials and tunnel logs
+client/runtime-config.js
+.tunnel/

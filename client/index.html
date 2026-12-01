@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Join a Whats Wrong room for text chat, voice calls, and video.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Whats Wrong</title>
+  <link rel="stylesheet" href="style.css?v=focused-call-1">
+</head>
+<body>
+  <audio id="incoming-ringtone" loop src="ringtone.wav" preload="auto"></audio>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">WW</span>
+        <h1>Whats Wrong</h1>
+      </div>
+      <div class="call-status">
+        <p id="status-text" role="status">Connecting to server…</p>
+        <span id="call-timer" class="timer hidden">00:00</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="conversation" aria-labelledby="conversation-title">
+    <header class="room-header">
+      <div class="conversation-heading">
+        <h2 id="conversation-title">Conversation</h2>
+        <p id="chat-status" class="chat-status" role="status">Waiting for the other user...</p>
+      </div>
+
+      <div class="room-actions" role="group" aria-label="Call controls">
+        <div id="lobby-controls" class="controls">
+          <button type="button" id="start-video-btn" class="icon-btn primary-btn" onclick="startCall('video')" title="Video call" aria-label="Video call">
+            <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          </button>
+          <button type="button" id="start-voice-btn" class="icon-btn primary-btn" onclick="startCall('voice')" title="Voice call" aria-label="Voice call">
+            <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-1.6 2c-3.4-1.4-6-4-7.4-7.4L9 8 7 3Z"/></svg>
+          </button>
+        </div>
+        <div id="incall-controls" class="controls hidden">
+          <button type="button" id="mute-btn" class="icon-btn secondary-btn" onclick="toggleMute()" title="Mute microphone" aria-label="Mute microphone" aria-pressed="false">
+            <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0h4m-4 0H8m4-8a3 3 0 01-3-3V5a3 3 0 016 0v6a3 3 0 01-3 3z"/>
+              <g class="mute-slash" stroke-linecap="round">
+                <path class="mute-slash-gap" stroke-width="5" d="M3 3l18 18"/>
+                <path stroke-width="2" d="M3 3l18 18"/>
+              </g>
+            </svg>
+          </button>
+          <button type="button" id="camera-btn" class="icon-btn secondary-btn" onclick="toggleCamera()" title="Turn camera off" aria-label="Turn camera off" aria-pressed="false">
+            <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          </button>
+          <button type="button" id="video-chat-btn" class="icon-btn secondary-btn video-chat-btn" onclick="toggleVideoChat()" title="Chat" aria-label="Chat" aria-controls="chat-panel" aria-expanded="false">
+            <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4v-4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm3 5h10m-10 3h6"/></svg>
+          </button>
+          <button type="button" id="end-btn" class="icon-btn danger-btn" onclick="endCall(true)" title="End call" aria-label="End call">
+            <svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 14a2 2 0 0 1 .6-1.4c4.6-4.3 12.2-4.3 16.8 0A2 2 0 0 1 21 14v2a1 1 0 0 1-1.3 1l-3.4-1a1 1 0 0 1-.7-1v-1.5a11 11 0 0 0-7.2 0V15a1 1 0 0 1-.7 1l-3.4 1A1 1 0 0 1 3 16v-2Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section id="video-container" class="video-stage hidden" aria-label="Video call">
+      <div class="remote-video-wrapper">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <div id="waiting-overlay" class="waiting-overlay">Waiting for a connection...</div>
+      </div>
+      <div class="local-video-wrapper">
+        <video id="localVideo" autoplay playsinline muted></video>
+        <span class="video-label">You</span>
+      </div>
+    </section>
+
+    <section id="chat-panel" class="chat-panel" aria-label="Conversation">
+      <div class="transcript">
+        <div id="chat-messages" role="log" aria-label="Chat messages" tabindex="0"></div>
+        <div class="chat-empty">
+          <span class="empty-mark" aria-hidden="true"><span></span></span>
+          <p>No messages yet</p>
+        </div>
+      </div>
+      <form id="chat-form">
+        <label class="sr-only" for="chat-input">Message</label>
+        <input id="chat-input" type="text" maxlength="2000" placeholder="Write a message…" autocomplete="off" disabled>
+        <button id="chat-send" class="primary-btn" type="submit" disabled>Send</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="incoming-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="incoming-type-text" aria-describedby="caller-name">
+    <div class="modal-content">
+      <h2 id="incoming-type-text">Incoming call</h2>
+      <p id="caller-name">Someone is calling...</p>
+      <div class="controls modal-buttons">
+        <button type="button" class="primary-btn success-btn" onclick="acceptCall()">Accept</button>
+        <button type="button" class="danger-btn" onclick="rejectCall()">Decline</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/runtime-config.js"></script>
+  <script src="app.js?v=focused-call-1"></script>
+</body>
+</html>

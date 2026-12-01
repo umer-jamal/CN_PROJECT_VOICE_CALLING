@@ -1,0 +1,42 @@
+services:
+  signaling-server:
+    build:
+      context: ../server
+      dockerfile: Dockerfile
+    container_name: webrtc_signaling_server
+    environment:
+      - NODE_ENV=production
+    expose:
+      - "8080"
+
+  nginx:
+    image: nginx:alpine
+    container_name: webrtc_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../client:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../server/certs:/etc/nginx/certs:ro
+    depends_on:
+      - signaling-server
+
+  coturn:
+    image: coturn/coturn:latest
+    container_name: webrtc_coturn
+    ports:
+      - "3478:3478/tcp"
+      - "3478:3478/udp"
+      # Keep the host and relay ranges identical. Windows may reserve UDP ports above 49151.
+      - "${TURN_RELAY_MIN_PORT:-40000}-${TURN_RELAY_MAX_PORT:-40048}:${TURN_RELAY_MIN_PORT:-40000}-${TURN_RELAY_MAX_PORT:-40048}/udp"
+    environment:
+      - DETECT_EXTERNAL_IP=yes
+    command:
+      - turnserver
+      - -n
+      - --log-file=stdout
+      - --min-port=${TURN_RELAY_MIN_PORT:-40000}
+      - --max-port=${TURN_RELAY_MAX_PORT:-40048}
+      - --realm=localhost
+      - --user=webrtcuser:webrtcpass
